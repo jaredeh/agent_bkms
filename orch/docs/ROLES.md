@@ -176,6 +176,16 @@ the person and the project. That is not the project record.
 `docs/LOG.md` is: what shipped, when, in which commits, readable by
 anyone who clones the repo.
 
+## Updating a repo
+
+`/orch init` sets a repo up once and never overwrites. `/orch update`
+brings a set-up repo to the installed orch: it refreshes orch's own
+text (`.grok/agents/`, the part of `AGENTS.md` between the
+`orch:begin` and `orch:end` markers) and offers, for the user's OK, the
+migrations of project files that each version since the repo's needs
+(`docs/CHANGES.md`). It never touches the LOG, `.orch.json` or the
+reports, and doesn't commit.
+
 ## The queue and the reports are local
 
 `ROADMAP.md` and `docs/reports/` are gitignored: a live work queue and

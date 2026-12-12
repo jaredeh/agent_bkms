@@ -16,6 +16,7 @@ Then, in a repo:
 
 ```
 /orch init          # .orch.json, ROADMAP.md and docs/reports/ (gitignored), docs/LOG.md, AGENTS.md, CLAUDE.md lines
+/orch update        # bring a set-up repo to the installed orch: refresh orch's text, offer migrations, show the diff
 /orch               # the roles, and what the session does next
 /orch plan <ask>    # draft the ARCHITECT spawn; show it; spawn at once
 /orch build T1 T2   # draft the FOREMAN spawn for accepted steps; wait for approval; spawn
@@ -72,6 +73,10 @@ and the two-round correction cap are unchanged. What moved:
   layer and under about 50 lines, XO makes itself after a one-line
   notice, with a test if one fits (else it asks), the gate, a commit
   and a LOG entry.
+- **`/orch update`** (1.5): orch's part of `AGENTS.md` sits between
+  markers with the version stamped; update refreshes it and
+  `.grok/agents/`, and offers each version's migrations from
+  `orch/docs/CHANGES.md` for the user's OK.
 
 What's still prose, because only a model can judge it: don't invent
 scope, cap corrective rounds, show the prompt, and wait before building.

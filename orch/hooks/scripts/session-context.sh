@@ -26,6 +26,12 @@ if [ -d docs/reports ]; then
   xo=$(ls -1 docs/reports/*-xo-*.md 2>/dev/null | sort | tail -n 1)
 fi
 extra=""
+installed=$(jq -r '.version // ""' "$(dirname "$0")/../../.claude-plugin/plugin.json" 2>/dev/null)
+stamp=""
+[ -f AGENTS.md ] && stamp=$(sed -n 's/^<!-- orch:begin \([0-9][0-9.]*\).*/\1/p' AGENTS.md | head -n 1)
+if [ -n "$installed" ] && [ "$stamp" != "$installed" ]; then
+  extra="$extra This repo's orch files are from ${stamp:-an orch before 1.5.0}; orch $installed is installed: suggest /orch update to the user."
+fi
 [ "$finished" -gt 0 ] && extra="$extra $finished tranche(s) have every step struck: XO removes them."
 [ -n "$xo" ] && extra="$extra The newest XO report is $xo: read it first, Hand-over included."
 msg="orch is installed for $project. Your default role is XO: a request in chat becomes a ROADMAP.md step, not an edit; delegate to the architect (spawn at once, after showing the prompt) or the foreman (after the user approves the spawn prompt, or at once under /orch run) as a clean-context subagent, and answer directly only when no code change is needed or the user says to just do it. A small change the user asked for (one layer, under about 50 lines, no contract, secret, deploy setting or roadmap work touched) you make yourself after a one-line notice: the small-change lane, /orch explains it. ROADMAP.md has $steps open step(s). docs/reports/ has $reports report(s): reasons, findings and notes live there, not in the roadmap or the LOG.$extra docs/LOG.md is append-only. Gate before commit: ${gate:-none set}. /orch explains the roles; /orch status shows the queue."

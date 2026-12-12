@@ -1,6 +1,6 @@
 ---
 name: orch
-description: The XO / ARCHITECT / FOREMAN orchestration. `/orch` explains the roles and how the session (XO) should work; `/orch init` sets a repo up; `/orch status` shows the queue; `/orch plan <request>` drafts the architect spawn prompt; `/orch build [steps]` drafts the foreman spawn prompt; `/orch run <request>` plans and builds with no approval stops. Use when asked to plan, execute a roadmap, run a request end to end unattended, or install orch.
+description: The XO / ARCHITECT / FOREMAN orchestration. `/orch` explains the roles and how the session (XO) should work; `/orch init` sets a repo up; `/orch update` brings a set-up repo to the installed orch; `/orch status` shows the queue; `/orch plan <request>` drafts the architect spawn prompt; `/orch build [steps]` drafts the foreman spawn prompt; `/orch run <request>` plans and builds with no approval stops. Use when asked to plan, execute a roadmap, run a request end to end unattended, install orch, or update a repo's orch files.
 ---
 
 # orch
@@ -52,7 +52,11 @@ Then write, without overwriting anything that exists unless told to:
    (`templates/FINDING.md`) and XO reports (`templates/XO-REPORT.md`).
    Local, like the roadmap.
 4. `AGENTS.md` from `templates/AGENTS.md` with the placeholders filled
-   (for Grok and any harness that doesn't see this plugin).
+   (for Grok and any harness that doesn't see this plugin);
+   `<ORCH_VERSION>` is the `version` in
+   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. orch's part sits
+   between the `orch:begin` and `orch:end` markers; `/orch update`
+   rewrites only that part.
 5. `CLAUDE.md`: append the lines in `templates/CLAUDE.md.snippet` if
    they're not already there. The first line imports `AGENTS.md`.
 6. `.grok/agents/architect.md` and `foreman.md` from
@@ -63,11 +67,49 @@ Then write, without overwriting anything that exists unless told to:
 
 Report what was written and what was left alone. Say that the hooks
 (gate before commit, LOG append-only, session reminder) come from the
-plugin and need no files in the repo. Don't commit.
+plugin and need no files in the repo. Don't commit. Init never
+overwrites a file that exists; in a repo already set up, use `update`.
+
+## `update`
+
+Bring a repo set up by an older orch to the installed one. It changes
+orch's own text by itself and the project's files only with the user's
+OK; it never touches `docs/LOG.md`, `.orch.json` or `docs/reports/`
+and asks no setup questions.
+
+1. **Versions.** The installed version is `version` in
+   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. The repo's is the
+   stamp in `AGENTS.md` (`<!-- orch:begin X.Y.Z ...`); no markers means
+   1.1.0 or older. If they match, say so and stop.
+2. **Plan.** Read `${CLAUDE_PLUGIN_ROOT}/docs/CHANGES.md` and take every
+   entry after the repo's version. Show the user, in a few lines each:
+   what changed in orch, what the update will refresh by itself, and
+   each migration it offers (the entry's **Offer** lines), with your
+   recommendation.
+3. **Refresh**, no approval needed beyond the request:
+   - `.grok/agents/architect.md` and `foreman.md`: replace with
+     `templates/grok/agents/`.
+   - `AGENTS.md`: replace everything from `<!-- orch:begin` to
+     `<!-- orch:end -->` with the template's orch section, the version
+     filled in. With no markers yet, do the one-time merge in the 1.5.0
+     entry of `CHANGES.md`: keep every project rule, row and wording
+     outside the markers; show that diff and wait for the user's OK
+     before writing it, because it moves project text.
+   - `.gitignore` and `CLAUDE.md`: add the lines `init` would add, if
+     missing.
+4. **Migrate**: apply each offer the user accepts, one at a time,
+   showing the result first. A roadmap reshape must not change what
+   any open step asks for; text it moves goes into a report, never
+   away.
+5. **Report**: the diff (`git diff --stat`, and the full diff of
+   `AGENTS.md`), what was refreshed, which offers were taken or left.
+   Don't commit; the user decides.
 
 ## `status`
 
-Print: the project and gate from `.orch.json`; each tranche in
+Print: the project and gate from `.orch.json`; the orch version
+stamped in `AGENTS.md` against the installed one (if older, or no
+markers: "run `/orch update`"); each tranche in
 `ROADMAP.md` with its open steps (id, title, tag, one line each), and
 **flag any tranche whose steps are all struck** (XO removes it) and any
 text, other than a struck title, that names a step the LOG records as
