@@ -36,28 +36,55 @@ The project's default is in `.orch.json`.
 |---|---|
 | `[todo]` | Not started |
 | `[impl]` | Code present; always-on test still pending |
-| `[done]` | Shipped with the gate green; pruned from the roadmap |
+| `[done]` | Shipped with the gate green; FOREMAN strikes the whole title: `### ~~W1 — …~~ [done]` |
 
-When a tranche ships, prune its steps from `ROADMAP.md`. Detail lives in
-git, `docs/LOG.md`, the tests that pin the behaviour, and the local step
-report in `docs/reports/` (recap plus the assumptions made).
+When every step of a tranche is struck, XO removes the tranche's whole
+section, intro included, with no "done" note left behind. Detail lives
+in git, `docs/LOG.md`, the tests that pin the behaviour, and the local
+reports in `docs/reports/`.
 
 ## Roadmap shape
 
+Planned work only: no status, journal, hand-over or list of finished
+work.
+
 1. The preamble from the template.
-2. `## Context`: locked decisions, the slice, links.
-3. `## Remaining work`: ordered steps with ids, touches, gates, tags.
+2. `## Context`: standing rules that outlast a tranche, one line each;
+   links.
+3. One `## Tranche <id> — <what it delivers>` section per tranche: a
+   plain-language intro for a person (what and why, written once),
+   then its steps (`### <id> — <what is true once done> [tag]`, with
+   Touches, Must, Gate, Depends on).
 4. `## Out of scope`
 5. `## Deferred`
+
+ARCHITECT writes it. FOREMAN changes only the title line of a step it
+finished. XO removes finished tranches and may rewrite up to 15 lines of
+a step or tranche; more is ARCHITECT's.
 
 ## LOG shape
 
 Append-only, newest at the bottom, corrections appended rather than
 edited in. A hook refuses rewrites.
 
-```markdown
-## YYYY-MM-DD — T3 Add widget validation
+Three to six bullets; the reasons, quotes, debugging and loose ends go
+in the report it points to.
 
-- What shipped, in a few lines
+```markdown
+## YYYY-MM-DD — W1 A malformed widget is refused with the field that is wrong
+
+- Saving a malformed widget returns 400 naming the field
+- Gate: go test ./widgets/... green
 - Commits: abc1234
+- Report: docs/reports/YYYY-MM-DD-W1-widget-refused.md
 ```
+
+## Reports
+
+All in `docs/reports/`, gitignored, read by every role before it works.
+
+| Kind | File | Written by | Template |
+|---|---|---|---|
+| Step | `<date>-<step id>-<slug>.md` | FOREMAN, per step worked | `templates/REPORT.md` |
+| Finding | `<date>-finding-<slug>.md` | any role | `templates/FINDING.md` |
+| XO | `<date>-xo-<slug>.md` | XO | `templates/XO-REPORT.md` |

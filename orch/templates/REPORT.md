@@ -5,13 +5,18 @@ _<YYYY-MM-DD>. Built by FOREMAN. Commits: <shas>. Gate: <green | red, command>._
 One report per roadmap step, written by FOREMAN into `docs/reports/`
 (gitignored, like `ROADMAP.md`). `docs/LOG.md` is the one-line durable
 history; this is the human-readable one: what was done, in prose, and
-every judgment call a reviewer should get to overturn.
+every judgment call a reviewer should get to overturn. Something learned
+beyond this step (a fault found elsewhere, a measurement, a design
+question) goes in a finding report (`templates/FINDING.md`); link it
+here.
 
 ## What was done
 
 A short recap for a person, not a changelog: what the step asked for,
 how it was approached, what changed and where (`path:line`), what was
 tested and how. A paragraph or two. Anything not finished, and why.
+The reasons and notes the next agent will want live here, not in the
+roadmap or the LOG.
 
 ## Assumptions
 

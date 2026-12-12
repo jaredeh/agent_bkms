@@ -10,9 +10,23 @@ steps=0
 if [ -f ROADMAP.md ]; then
   steps=$(grep -cE '^### .*\[(todo|impl)\]' ROADMAP.md || true)
 fi
+finished=0
+if [ -f ROADMAP.md ]; then
+  # Tranches (## sections) with at least one step, every step struck.
+  finished=$(awk '
+    function close_t() { if (n > 0 && n == struck) f++ }
+    /^## / { close_t(); n = 0; struck = 0; next }
+    /^### / { n++; if ($0 ~ /^### ~~/) struck++ }
+    END { close_t(); print f + 0 }' ROADMAP.md)
+fi
 reports=0
+xo=""
 if [ -d docs/reports ]; then
   reports=$(find docs/reports -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')
+  xo=$(ls -1 docs/reports/*-xo-*.md 2>/dev/null | sort | tail -n 1)
 fi
-msg="orch is installed for $project. Your default role is XO: a request in chat becomes a ROADMAP.md step, not an edit; delegate to the architect (spawn at once, after showing the prompt) or the foreman (after the user approves the spawn prompt, or at once under /orch run) as a clean-context subagent, and answer directly only when no code change is needed or the user says to just do it. ROADMAP.md has $steps open step(s). docs/reports/ has $reports step report(s) with assumptions to review. docs/LOG.md is append-only. Gate before commit: ${gate:-none set}. /orch explains the roles; /orch status shows the queue."
+extra=""
+[ "$finished" -gt 0 ] && extra="$extra $finished tranche(s) have every step struck: XO removes them."
+[ -n "$xo" ] && extra="$extra The newest XO report is $xo: read it first, Hand-over included."
+msg="orch is installed for $project. Your default role is XO: a request in chat becomes a ROADMAP.md step, not an edit; delegate to the architect (spawn at once, after showing the prompt) or the foreman (after the user approves the spawn prompt, or at once under /orch run) as a clean-context subagent, and answer directly only when no code change is needed or the user says to just do it. ROADMAP.md has $steps open step(s). docs/reports/ has $reports report(s): reasons, findings and notes live there, not in the roadmap or the LOG.$extra docs/LOG.md is append-only. Gate before commit: ${gate:-none set}. /orch explains the roles; /orch status shows the queue."
 jq -n --arg m "$msg" '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$m}}'

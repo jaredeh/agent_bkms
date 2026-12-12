@@ -10,8 +10,10 @@ building. Only its report comes back.
 | Context bloat | Clean-context agents; only the report returns to XO |
 | Scope creep | FOREMAN builds only what `ROADMAP.md` says |
 | User control | XO shows every spawn prompt; the user approves the roadmap before FOREMAN runs |
-| Durable history | `docs/LOG.md`, append-only, enforced by a hook |
+| The plan | `ROADMAP.md`: planned work only, in tranches; ARCHITECT writes, FOREMAN strikes finished steps, XO removes finished tranches |
+| Durable history | `docs/LOG.md`, append-only, enforced by a hook; three to six bullets an entry |
 | Judgment calls | `docs/reports/<date>-<id>-<slug>.md` per built step: a recap for a person and the assumptions (context, question, decision, alternatives, confidence); gitignored |
+| What was learned | `docs/reports/<date>-finding-<slug>.md` (any role) and `<date>-xo-<slug>.md` (XO's own work, hand-over); gitignored |
 | Forensic debug | `tmp/agents/<role>-<stamp>.md`, read only on a mismatch |
 | Planning continuity | XO messages the same ARCHITECT with answers; its context is kept |
 | Mechanical rules | Hooks: gate before commit, LOG append-only, roadmap and reports never staged, session reminder |
@@ -37,14 +39,20 @@ subagent's working context.
 6. Review: the report, `ROADMAP.md`, `docs/LOG.md`, the new files in
    `docs/reports/`, `git log --stat`. Check Evidence shows red then
    green and the diff matches the claims.
-7. Relay what matters, and always the assumptions from the step
+7. Keep the roadmap: remove each tranche whose steps are all struck
+   (on your own, once each step has its LOG entry and report), and
+   rewrite in place a step that misled FOREMAN or that the user's
+   answer changes. Up to 15 lines is XO's; more is ARCHITECT's. No
+   dated notes or quotes in the step; the why goes in an XO report.
+8. Relay what matters, and always the assumptions from the step
    reports: those are the calls the user would otherwise have to ask
    about. Open the run log only when the report and the repo disagree,
    a gate failed, or a corrective round is running.
 
 **Bypass**: no code change needed and the context is in hand, or the
 user says to just do it. Plan mode is for XO's own direct work, not a
-substitute for ARCHITECT.
+substitute for ARCHITECT. XO's own changes get a LOG entry and an XO
+report; so does the state of a session it hands over.
 
 **Correction loop**: steps left in the roadmap, a fresh FOREMAN for the
 remainder; roadmap empty but work not done, a fresh ARCHITECT re-adds
@@ -57,7 +65,9 @@ follow-up), message it with SendMessage rather than spawning again.
 ## ARCHITECT
 
 Plans with the user until the plan is accepted. Writes only
-`ROADMAP.md` and its run log. Spawns `recon` for deep dives, never to
+`ROADMAP.md`, finding reports and its run log. The roadmap gets the plan
+(tranches: a plain-language intro, then terse steps); the reasoning and
+recon results go in finding reports. Spawns `recon` for deep dives, never to
 implement. Has no channel to the user: open questions, at most five,
 each with a recommended default and the words explained, go through XO.
 Smaller calls under Assumptions. Full contract: `agents/architect.md`.
@@ -66,7 +76,9 @@ Smaller calls under Assumptions. Full contract: `agents/architect.md`.
 
 Builds an accepted roadmap. Sole task source: `ROADMAP.md`. Spawns
 `implementer` per step and reviews the result. Test-first, red then
-green, gate green. Prunes finished steps; appends `docs/LOG.md`; writes
+green, gate green. Strikes the title of each finished step and edits
+nothing else in the roadmap; a step that is unclear or wrong is stopped
+and reported, not reinterpreted. Appends `docs/LOG.md`; writes
 a report per step to `docs/reports/` with the recap and the assumptions,
 its implementers' included. Reports with Evidence. Full contract:
 `agents/foreman.md`.
@@ -88,6 +100,23 @@ Pinned in each agent's frontmatter, so XO doesn't have to pass them as
 prose: `architect` and `foreman` on Opus, `implementer` and `recon` on
 Sonnet. Override per spawn (the Agent tool's `model` and `effort`) when
 a task warrants it, and say why. Revise the pins as models change.
+
+## Where things go
+
+Agents keep context where they know the next agent will read it. So
+every role reads `docs/reports/` before it works, and every note has a
+home there:
+
+| What | Where |
+|---|---|
+| Work still to do | `ROADMAP.md` |
+| What changed, in a few bullets | `docs/LOG.md` |
+| A step's recap and judgment calls | step report |
+| An investigation, audit, design note, study, fault traced | finding report |
+| XO's own work, the user's words, the state at hand-over | XO report |
+| Raw output, dead ends | `tmp/agents/` run log |
+
+Nothing is lost by keeping notes out of the roadmap and the LOG.
 
 ## Memory and the log
 

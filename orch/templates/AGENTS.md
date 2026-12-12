@@ -20,14 +20,20 @@ says to just do it.
 ## Hard rules
 
 1. **FOREMAN builds only from `ROADMAP.md`.** No scope from chat.
+   The roadmap holds planned work only: ARCHITECT writes it, FOREMAN
+   strikes finished steps, XO removes finished tranches.
 2. **`docs/LOG.md` is append-only.**
 3. **The gate stays green** for packages you touch before a commit.
    Default gate: `<GATE_CMD>` (`.orch.json`).
 4. **Every built step leaves a report** in `docs/reports/`, with its
    assumptions: context, question, decision, alternatives, confidence.
-5. **Secrets** never go in the repo, the roadmap, the reports or the
+5. **Notes go in reports.** Reasons, findings, the user's words and
+   loose ends go in `docs/reports/` (step, finding or XO report), not
+   the roadmap or the LOG. Every role reads the reports before it
+   works.
+6. **Secrets** never go in the repo, the roadmap, the reports or the
    log.
-6. Project rules: add this project's own here (contracts, style,
+7. Project rules: add this project's own here (contracts, style,
    deploy).
 
 ## Where to look
@@ -36,6 +42,6 @@ says to just do it.
 |---|---|
 | The queue | `ROADMAP.md` (local, gitignored; `/orch init` makes one) |
 | What shipped | `docs/LOG.md` |
-| What was done, and the judgment calls | `docs/reports/` (local, gitignored): one file per built step, recap plus assumptions |
+| What was done, learned and decided | `docs/reports/` (local, gitignored): step reports (recap plus assumptions), finding reports, XO reports |
 | Roles and process | the orch plugin (`/orch`), or `.grok/agents/` for Grok |
 | Agent definitions | `architect`, `foreman`, `implementer`, `recon` (plugin); `.grok/agents/` (Grok) |

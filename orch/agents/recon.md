@@ -20,5 +20,6 @@ Report with exactly these headings:
 ```
 
 Cite what you read. Don't guess at code you didn't open; say it's
-unknown instead. Keep it under 150 lines; put long listings at the end
+unknown instead. Your caller may save this as a finding report for
+later agents, so write the Answer to stand on its own. Keep it under 150 lines; put long listings at the end
 under `## Appendix` if they matter.

@@ -58,6 +58,14 @@ and the two-round correction cap are unchanged. What moved:
   person and the assumptions made along the way, each as context,
   question, decision, alternatives and confidence. The list you used to
   have to ask for.
+- **The roadmap is planned work only** (1.2): tranches, each a
+  plain-language intro then terse steps. ARCHITECT writes it, FOREMAN
+  strikes the title of a finished step, XO removes a tranche once all
+  its steps are struck and may rewrite up to 15 lines of a step;
+  more is ARCHITECT's.
+- **Every note has a home** (1.2): finding reports and XO reports join
+  step reports in `docs/reports/`; LOG entries are three to six
+  bullets; every role reads the reports before it works.
 
 What's still prose, because only a model can judge it: don't invent
 scope, cap corrective rounds, show the prompt, and wait before building.

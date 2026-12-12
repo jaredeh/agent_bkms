@@ -10,8 +10,17 @@ a spawn prompt, shows it to the user, spawns a clean-context agent
 (at once for ARCHITECT, after approval for FOREMAN), and reviews the
 report. **ARCHITECT** (the
 `architect` agent) plans into `ROADMAP.md`. **FOREMAN** (the `foreman`
-agent) executes it. The roadmap is the only task source; `docs/LOG.md`
-is the append-only record.
+agent) executes it. The roadmap is the only task source and holds
+planned work only; `docs/LOG.md` is the append-only record of what
+changed; `docs/reports/` holds the reasoning, findings and notes.
+
+**Where things go.** The roadmap: tranches of planned steps. The LOG:
+three to six bullets per change. Everything else worth keeping, your
+own included (the user's words, reasons, what was learned, loose ends,
+the state at hand-over), goes in a report: a step report (FOREMAN), a
+finding report (`templates/FINDING.md`, any role) or an XO report
+(`templates/XO-REPORT.md`, XO). Every role reads the reports before it
+works, so nothing is lost by keeping it out of the roadmap and the LOG.
 
 The argument decides what to do: `$ARGUMENTS`
 
@@ -38,9 +47,10 @@ Then write, without overwriting anything that exists unless told to:
 2. `ROADMAP.md` from `templates/ROADMAP.md`. It is a local work queue,
    never committed.
 3. `docs/LOG.md` from `templates/LOG.md`, with today's date in the T0
-   entry, and an empty `docs/reports/` directory: FOREMAN writes one
-   report per built step there (recap plus assumptions, shape in
-   `templates/REPORT.md`). Local, like the roadmap.
+   entry, and an empty `docs/reports/` directory for the three report
+   kinds: step reports (`templates/REPORT.md`), finding reports
+   (`templates/FINDING.md`) and XO reports (`templates/XO-REPORT.md`).
+   Local, like the roadmap.
 4. `AGENTS.md` from `templates/AGENTS.md` with the placeholders filled
    (for Grok and any harness that doesn't see this plugin).
 5. `CLAUDE.md`: append the lines in `templates/CLAUDE.md.snippet` if
@@ -57,11 +67,15 @@ plugin and need no files in the repo. Don't commit.
 
 ## `status`
 
-Print: the project and gate from `.orch.json`; the open steps in
-`ROADMAP.md` (id, title, tag, one line each); the last three entries of
-`docs/LOG.md`; any `docs/reports/*` step reports, with their assumption
-counts, and any `tmp/agents/*` run logs newer than the last LOG entry.
-Then stop.
+Print: the project and gate from `.orch.json`; each tranche in
+`ROADMAP.md` with its open steps (id, title, tag, one line each), and
+**flag any tranche whose steps are all struck** (XO removes it) and any
+text, other than a struck title, that names a step the LOG records as
+done (it is stale); the last three entries
+of `docs/LOG.md`; the step reports in `docs/reports/` newer than the
+last LOG entry, with their assumption counts; the newest finding and XO
+reports (title and path); and any `tmp/agents/*` run logs newer than
+the last LOG entry. Then stop.
 
 ## `plan <request>`
 
@@ -83,11 +97,14 @@ You are ARCHITECT for <project>. Clean context; nothing from this chat.
 recon as defined; raise the tier only for a judgment-heavy compare.
 
 ## Read first
-CLAUDE.md, AGENTS.md, ROADMAP.md, docs/LOG.md, <relevant paths>
+CLAUDE.md, AGENTS.md, ROADMAP.md, docs/LOG.md, docs/reports/ on this
+area (<reports XO knows are relevant>), <relevant paths>
 
 ## Constraints
 Each step independently testable with a named gate (default: <gate>).
 Open questions: max 5, each with a recommended default, words explained.
+The roadmap holds the plan only: tranches with a plain-language intro,
+then steps. Reasoning and recon results go in finding reports.
 Run log: tmp/agents/architect-<UTC>.md.
 Report headings: Roadmap written / Open questions / Assumptions / Run log.
 ```
@@ -125,11 +142,15 @@ implementer as defined; <exceptions and why>.
 
 ## Process
 Test-first, red then green, per step. Keep each
-step's gate green (default: <gate>). Prune finished steps; append
-docs/LOG.md. Per step, write docs/reports/<date>-<id>-<slug>.md from the
-orch plugin's templates/REPORT.md: a recap for a person, then every
-assumption (context, question, decision, alternatives, confidence),
-including the implementers'. One commit per tranche; don't push.
+step's gate green (default: <gate>). Strike the title of each finished
+step and set it [done]; change nothing else in ROADMAP.md. If a step is
+unclear or wrong, stop it and report what it should say. Append
+docs/LOG.md in the template's shape (three to six bullets). Per step,
+write docs/reports/<date>-<id>-<slug>.md from the orch plugin's
+templates/REPORT.md: a recap for a person, then every assumption
+(context, question, decision, alternatives, confidence), including the
+implementers'. Learnings beyond a step go in a finding report.
+One commit per tranche; don't push.
 Run log: tmp/agents/foreman-<UTC>.md.
 Report headings: Completed / Evidence / Not completed / Gate / Commits / Reports / Run log.
 ```
@@ -139,12 +160,27 @@ new files under `docs/reports/` and `git log --stat`. Check that
 Evidence really shows red then green and that the diff matches the
 claimed steps. Relay the assumptions from the reports to the user, each
 in a line, with the path of the report; a build with no assumptions
-listed says so, and that is itself worth a second look. If steps
-remain, spawn a fresh
-FOREMAN for the remainder; if the roadmap is empty but the work isn't
-done, a fresh ARCHITECT re-adds the steps. No new approval is needed
-inside the accepted roadmap. **Two corrective rounds, then stop and
-report to the user.**
+listed says so, and that is itself worth a second look.
+
+Then keep the roadmap:
+
+- **Remove each finished tranche**, on your own: once every step in it
+  is struck, check each has a LOG entry and a step report, then delete
+  the tranche's whole section, intro included. Leave no "done" note.
+  A rule from it that still binds later work should already be in
+  `## Context`; if it isn't, add it there as one line.
+- **Fix a step that misled FOREMAN, or fold in the user's answer**, by
+  rewriting the step or tranche in place so it reads as if written
+  right the first time: no dated notes, no quotes kept for the record.
+  The why goes in an XO report. Up to 15 lines rewritten is yours; more
+  than that is ARCHITECT's (message the same architect if it is still
+  running, else spawn one). A change to what a step delivers needs the
+  user's OK first; a wording fix does not.
+
+If steps remain, spawn a fresh FOREMAN for the remainder; if the work
+isn't done and no step covers it, ARCHITECT adds the steps. No new
+approval is needed inside the accepted roadmap. **Two corrective
+rounds, then stop and report to the user.**
 
 ## `run <request>`
 
@@ -165,18 +201,25 @@ words to run without review; never upgrade a `plan` or `build` into it.
    step in the roadmap, with "accepted by the user on <date>" replaced
    by "accepted unattended via `/orch run` on <date>". Spawn at once.
 4. Review as in `build`: report, `ROADMAP.md`, `docs/LOG.md`,
-   `git log --stat`, red then green. The correction loop and its
-   **two-round cap** apply unchanged. Don't push.
+   `git log --stat`, red then green; remove finished tranches and fix
+   steps as in `build`, except that a change to what a step delivers
+   doesn't wait for the user: make it and list it in the final report.
+   The correction loop and its **two-round cap** apply unchanged.
+   Don't push.
 5. Report once, at the end: the roadmap as planned, every default
    ARCHITECT took, every assumption from the step reports under
    `docs/reports/` with the report paths, Completed / Not completed,
-   gate, commits, and the two run logs. Flag the defaults and the
-   assumptions first; they are the decisions the user did not get to
-   make.
+   gate, commits, every step XO rewrote and why, and the two run logs.
+   Flag the defaults, the assumptions and the rewrites first; they are
+   the decisions the user did not get to make.
 
 ## Bypass
 
 Skip the subagent only when the request needs no code change and the
 context is already in hand, or the user says to just do it. Then do it
 in this session; plan mode is for that direct work, not a substitute
-for ARCHITECT.
+for ARCHITECT. Work you do this way that changes the repo gets a LOG
+entry (`XO <title>`, the template's shape) and an XO report
+(`docs/reports/<date>-xo-<slug>.md`): the user's words, what was done,
+what is left. When a session ends with state no file holds, write it
+under the XO report's Hand-over, not in the roadmap.
