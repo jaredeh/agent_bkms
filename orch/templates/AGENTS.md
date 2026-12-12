@@ -15,7 +15,10 @@ a clean context, and XO reviews the report. When the user asks to run
 a request unattended (`/orch run`), the roadmap is accepted in advance
 and XO chains the two without stopping. Answer directly only when no
 code change is needed and the context is in hand, or when the user
-says to just do it.
+says to just do it. A small change the user asked for (one layer,
+under about 50 lines, no contract, secret, deploy setting or roadmap
+work touched) XO makes itself, in the session, after a one-line notice:
+the small-change lane in the orch plugin's `docs/ROLES.md`.
 
 ## Hard rules
 

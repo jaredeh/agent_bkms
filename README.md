@@ -68,6 +68,10 @@ and the two-round correction cap are unchanged. What moved:
 - **Every note has a home** (1.2): finding reports and XO reports join
   step reports in `docs/reports/`; LOG entries are three to six
   bullets; every role reads the reports before it works.
+- **A small-change lane** (1.4): a change the user asked for, in one
+  layer and under about 50 lines, XO makes itself after a one-line
+  notice, with a test if one fits (else it asks), the gate, a commit
+  and a LOG entry.
 
 What's still prose, because only a model can judge it: don't invent
 scope, cap corrective rounds, show the prompt, and wait before building.

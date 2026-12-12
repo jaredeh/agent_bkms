@@ -219,11 +219,38 @@ words to run without review; never upgrade a `plan` or `build` into it.
 
 ## Bypass
 
-Skip the subagent only when the request needs no code change and the
-context is already in hand, or the user says to just do it. Then do it
-in this session; plan mode is for that direct work, not a substitute
-for ARCHITECT. Work you do this way that changes the repo gets a LOG
-entry (`XO <title>`, the template's shape) and an XO report
+Skip the subagent when the request needs no code change and the
+context is already in hand, when it fits the small-change lane (below),
+or when the user says to just do it. Then do it in this session; plan
+mode is for that direct work, not a substitute for ARCHITECT. Work done
+on the user's "just do it" that changes the repo gets a LOG entry
+(`XO <title>`, the template's shape) and an XO report
 (`docs/reports/<date>-xo-<slug>.md`): the user's words, what was done,
 what is left. When a session ends with state no file holds, write it
 under the XO report's Hand-over, not in the roadmap.
+
+**Small-change lane.** XO makes a change itself, in this session, when
+all of these hold:
+
+- The user asked for this change. XO didn't infer it or find it on its
+  own.
+- It stays in one layer or package and comes to under about 50 changed
+  lines.
+- It changes no public API, spec or shared contract, no secret, and no
+  deploy or production setting. It doesn't touch anything a tranche in
+  the roadmap is building.
+
+XO notifies in one line ("small-change lane: <what>") and goes ahead
+without waiting.
+
+**Tests:** if a test fits within the 50 lines, XO adds one. If it
+doesn't, XO asks the user whether a red-then-green test is wanted
+before making the fix. If the answer is no, XO goes ahead without a
+test.
+
+XO runs the gate, commits (no push), and appends a LOG entry
+(`XO <title>`, the template's shape) that says whether a test was
+added. If the fix itself outgrows the lane, XO stops and the work
+becomes a roadmap step through ARCHITECT. An XO report is needed only
+when there's something beyond the LOG worth keeping: a judgment call,
+the user's words, or a loose end.

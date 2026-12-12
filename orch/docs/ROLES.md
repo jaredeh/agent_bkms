@@ -23,8 +23,8 @@ building. Only its report comes back.
 The executive officer. Stays thin, delegates, reviews. Never absorbs a
 subagent's working context.
 
-1. Classify the request: plan it (ARCHITECT), build it (FOREMAN), or
-   handle it directly (bypass, below).
+1. Classify the request: plan it (ARCHITECT), build it (FOREMAN), make
+   it in the small-change lane, or handle it directly (bypass, below).
 2. Pick the model and effort for the spawn and its workers ("Models
    and effort", below), and say which and why.
 3. Draft the spawn prompt (`/orch plan`, `/orch build` give the shape).
@@ -51,8 +51,34 @@ subagent's working context.
 
 **Bypass**: no code change needed and the context is in hand, or the
 user says to just do it. Plan mode is for XO's own direct work, not a
-substitute for ARCHITECT. XO's own changes get a LOG entry and an XO
-report; so does the state of a session it hands over.
+substitute for ARCHITECT. Changes made on "just do it" get a LOG entry
+and an XO report; so does the state of a session XO hands over.
+
+**Small-change lane.** XO makes a change itself, in this session, when
+all of these hold:
+
+- The user asked for this change. XO didn't infer it or find it on its
+  own.
+- It stays in one layer or package and comes to under about 50 changed
+  lines.
+- It changes no public API, spec or shared contract, no secret, and no
+  deploy or production setting. It doesn't touch anything a tranche in
+  the roadmap is building.
+
+XO notifies in one line ("small-change lane: <what>") and goes ahead
+without waiting.
+
+**Tests:** if a test fits within the 50 lines, XO adds one. If it
+doesn't, XO asks the user whether a red-then-green test is wanted
+before making the fix. If the answer is no, XO goes ahead without a
+test.
+
+XO runs the gate, commits (no push), and appends a LOG entry
+(`XO <title>`, the template's shape) that says whether a test was
+added. If the fix itself outgrows the lane, XO stops and the work
+becomes a roadmap step through ARCHITECT. An XO report is needed only
+when there's something beyond the LOG worth keeping: a judgment call,
+the user's words, or a loose end.
 
 **Correction loop**: steps left in the roadmap, a fresh FOREMAN for the
 remainder; roadmap empty but work not done, a fresh ARCHITECT re-adds
