@@ -94,7 +94,7 @@ You are ARCHITECT for <project>. Clean context; nothing from this chat.
 <the request, constraints, non-goals, in the user's words where possible>
 
 ## Worker guidance
-recon as defined; raise the tier only for a judgment-heavy compare.
+recon: <model, effort, and why, from ROLES.md "Models and effort">.
 
 ## Read first
 CLAUDE.md, AGENTS.md, ROADMAP.md, docs/LOG.md, docs/reports/ on this
@@ -109,8 +109,11 @@ Run log: tmp/agents/architect-<UTC>.md.
 Report headings: Roadmap written / Open questions / Assumptions / Run log.
 ```
 
-Pick the model and effort for the spawn when the default (the agent's)
-isn't right, and say why in the summary.
+Pick the model and effort for the spawn itself, and for its workers in
+Worker guidance, by the orch plugin's `docs/ROLES.md` "Models and
+effort": orch names no models, so the choice is yours, from what this
+harness offers now. Pass the spawn's through the tool's own parameters
+where it has them, and state both in the summary line.
 
 ## `build [step ids]`
 
@@ -138,7 +141,8 @@ it from these (and from the orch plugin's templates/ROADMAP.md).
 <the next step, in full>
 
 ## Worker guidance
-implementer as defined; <exceptions and why>.
+implementer: <model, effort, and why, from ROLES.md "Models and effort">;
+<exceptions per step, and why>.
 
 ## Process
 Test-first, red then green, per step. Keep each
@@ -197,8 +201,8 @@ words to run without review; never upgrade a `plan` or `build` into it.
 2. When the report returns, read `ROADMAP.md`. If it is empty, or the
    report names something ARCHITECT could not decide, **stop and
    report**; that is the one case `run` hands back.
-3. Otherwise draft the FOREMAN prompt exactly as in `build`, for every
-   step in the roadmap, with "accepted by the user on <date>" replaced
+3. Otherwise draft the FOREMAN prompt exactly as in `build` (models and effort
+   chosen the same way), for every step in the roadmap, with "accepted by the user on <date>" replaced
    by "accepted unattended via `/orch run` on <date>". Spawn at once.
 4. Review as in `build`: report, `ROADMAP.md`, `docs/LOG.md`,
    `git log --stat`, red then green; remove finished tranches and fix

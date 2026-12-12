@@ -27,7 +27,7 @@ Then, in a repo:
 
 | | |
 |---|---|
-| `orch/agents/` | `architect` (plans, Opus), `foreman` (builds, Opus), `implementer` (one step, Sonnet), `recon` (read-only, Sonnet). Models pinned per agent; override per spawn. |
+| `orch/agents/` | `architect` (plans), `foreman` (builds), `implementer` (one step), `recon` (read-only). No models pinned: XO picks the model and effort per spawn. |
 | `orch/skills/orch/` | the `/orch` command: init, status, plan, build, and the XO contract |
 | `orch/hooks/` | the gate runs before every `git commit` and blocks on failure; `docs/LOG.md` is append-only; `ROADMAP.md` and `docs/reports/` are never staged; a session-start reminder of the role and the queue |
 | `orch/docs/` | `ROLES.md`, `DEVELOPMENT.md`: the contracts and the discipline |
@@ -43,7 +43,9 @@ and the two-round correction cap are unchanged. What moved:
 - **Packaging.** Agents, hooks, docs and templates live in the plugin;
   a repo gets five small files from `/orch init`.
 - **Hooks instead of prose** for the rules a script can check.
-- **Models pinned in agent files**, not passed as text. Worker agents
+- **XO picks models per spawn** (1.3), from what its harness offers,
+  by the guidance in `ROLES.md` "Models and effort"; orch names no
+  models, so it works the same under Claude Code and Grok. Worker agents
   (`implementer`, `recon`) are defined, so FOREMAN and ARCHITECT don't
   improvise them.
 - **Continuity is a mechanism**: XO messages the same ARCHITECT with

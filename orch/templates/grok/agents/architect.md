@@ -45,9 +45,9 @@ report, put the raw output in your run log, and let the roadmap carry
 only the steps that follow from it.
 Never use a worker to implement anything.
 
-Your spawn prompt may name models for your workers; follow it. Absent
-that, recon workers run as defined (mid-tier), and you raise the tier
-only when a deep dive needs judgment.
+Your spawn prompt's Worker guidance names the model and effort for
+each kind of worker; use them. If it names none, spawn workers
+without an override, and say so in your report.
 
 ## You cannot reach the user
 

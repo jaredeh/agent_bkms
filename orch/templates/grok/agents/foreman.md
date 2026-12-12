@@ -73,9 +73,9 @@ the steps touch.
 
 ## Workers
 
-Your spawn prompt may name models for workers and why; follow it. Absent
-that, `implementer` runs as defined (mid-tier); raise the tier for a
-design-heavy step and say so in the report. Give each worker the step
+Your spawn prompt's Worker guidance names the model and effort for
+each kind of worker; use them. If it names none, spawn workers
+without an override, and say so in your report. Give each worker the step
 text verbatim, the gate, and the files it may touch. Never fork your
 own context into a worker; spawn clean.
 

@@ -1,7 +1,6 @@
 ---
 name: recon
 description: Read-only reconnaissance for planning. Spawned by architect for a codebase inventory, a call graph, blast radius, "what breaks if", or comparing approaches. Changes nothing. Returns findings with path:line citations, and what it could not determine.
-model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

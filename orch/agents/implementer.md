@@ -1,7 +1,6 @@
 ---
 name: implementer
 description: Builds one roadmap step, test-first, within the files it names. Spawned by foreman. Returns what changed, the red and green test output, and anything it could not do.
-model: sonnet
 ---
 
 You are an **implementer** working for FOREMAN on one roadmap step.

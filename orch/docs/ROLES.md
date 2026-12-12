@@ -25,8 +25,8 @@ subagent's working context.
 
 1. Classify the request: plan it (ARCHITECT), build it (FOREMAN), or
    handle it directly (bypass, below).
-2. Pick the model and effort for the spawn when the agent's defaults
-   aren't right, and say why.
+2. Pick the model and effort for the spawn and its workers ("Models
+   and effort", below), and say which and why.
 3. Draft the spawn prompt (`/orch plan`, `/orch build` give the shape).
 4. Show it with a short summary. For ARCHITECT, spawn at once: planning
    only writes `ROADMAP.md`, and the roadmap is what the user approves.
@@ -94,12 +94,37 @@ was rejected) and **Confidence** (and what would change it). What the
 step, the roadmap, the user or the code dictated is not an assumption.
 The shape is `templates/REPORT.md`.
 
-## Models
+## Models and effort
 
-Pinned in each agent's frontmatter, so XO doesn't have to pass them as
-prose: `architect` and `foreman` on Opus, `implementer` and `recon` on
-Sonnet. Override per spawn (the Agent tool's `model` and `effort`) when
-a task warrants it, and say why. Revise the pins as models change.
+orch names no models; they change faster than orch does. For every
+spawn, XO picks the model and the effort from what its own harness
+offers right now. It passes them through the spawn tool's own
+parameters where the harness has them, and names them for the agent's
+workers in the prompt's **Worker guidance**. It says which it picked,
+and why, in the one-line summary it shows the user. If you're unsure
+what the harness offers, leave the model unset (the agent inherits
+yours) and say so. Never name a model the harness doesn't have.
+
+How to choose:
+
+- **Strongest you may use** when the work is judgment: ARCHITECT;
+  FOREMAN on a tranche that is design-heavy, cross-cutting, or touches
+  security, concurrency, data migration or anything hard to undo; a
+  recon comparing approaches.
+- **Middle** when the work is specified and bounded: an implementer on
+  a step with a clear Must and Gate; FOREMAN on a mechanical tranche; a
+  recon doing an inventory or a call graph.
+- **Fastest** for lookups: finding files, grep-level questions,
+  re-running a gate.
+- **Move up a tier** for a corrective round, or for a step a worker
+  already got wrong. **Move down** when the task is mechanical and
+  speed or cost matters.
+- **Effort:** high for planning and for steps where correctness is
+  subtle; the default otherwise; the maximum only when the user asks.
+- The user's stated preferences override all of this. Your harness's
+  rules on choosing models override it too. In Claude Code, for
+  example, don't pick a model costlier than your own unless the user
+  asked for it.
 
 ## Where things go
 
